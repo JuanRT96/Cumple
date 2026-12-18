@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Felices 30</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&family=Poppins:wght@300;400;500&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #f5f3f7 0%, #e9d5ff 100%);
+            --text-main: #3b0764;
+            --text-muted: #6b21a8;
+            --accent: #9333ea;
+            --heart-glow: rgba(147, 51, 234, 0.4);
+            --glass-bg: rgba(255, 255, 255, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.8);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        h1,
+        h2,
+        .playfair {
+            font-family: 'Playfair Display', serif;
+            font-weight: 600;
+        }
+
+        /* --- PANTALLA 1: CARGA --- */
+        #loader-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: var(--bg-gradient);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            transition: opacity 1s cubic-bezier(0.4, 0, 0.2, 1);
+            box-sizing: border-box;
+            padding: 20px;
+        }
+
+        .loader-title {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-style: italic;
+        }
+
+        .loader-text {
+            font-size: 1.1rem;
+            margin-bottom: 40px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .heart-btn {
+            font-size: 4.5rem;
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: var(--accent);
+            -webkit-tap-highlight-color: transparent;
+            transition: transform 0.15s;
+            filter: drop-shadow(0 0 15px var(--heart-glow));
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .heart-btn:active {
+            transform: scale(0.85);
+            animation: none;
+        }
+
+        .progress-container {
+            width: 220px;
+            height: 4px;
+            background-color: rgba(255, 255, 255, 0.4);
+            border-radius: 10px;
+            margin-top: 24px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background-color: var(--accent);
+            transition: width 0.4s;
+        }
+
+        /* --- REPRODUCTOR LOCAL CON PROGRESO REAL --- */
+        .audio-player-box {
+            width: min(340px, 92vw);
+            margin: 22px auto 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 12px 16px;
+            box-shadow: 0 10px 25px rgba(59, 7, 100, 0.15);
+            box-sizing: border-box;
+        }
+
+        .audio-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .audio-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .audio-play-btn {
+            border: none;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #a855f7, #7e22ce);
+            color: #fff;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 500;
+            padding: 7px 14px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 6px 14px rgba(126, 34, 206, 0.28);
+            transition: transform 0.15s ease;
+        }
+
+        .audio-restart-btn {
+            border: 1px solid rgba(147, 51, 234, 0.28);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--text-main);
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.8rem;
+            padding: 6px 10px;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+
+        .audio-play-btn:active,
+        .audio-restart-btn:active {
+            transform: scale(0.95);
+        }
+
+        .audio-time {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .audio-seek {
+            width: 100%;
+            accent-color: var(--accent);
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .audio-label {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            font-style: italic;
+            text-align: left;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* --- PANTALLAS GENERALES --- */
+        .screen {
+            display: none;
+            width: 100%;
+            max-width: 450px;
+            padding: 40px 20px;
+            box-sizing: border-box;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+            transform: translateY(20px);
+        }
+
+        .screen.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .top-header {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-bottom: 10px;
+        }
+
+        .main-title {
+            font-size: 2rem;
+            line-height: 1.2;
+            margin-bottom: 10px;
+        }
+
+        .date-text {
+            font-size: 1rem;
+            color: var(--accent);
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        /* --- GLASSMORPHISM CARDS --- */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            padding: 15px 15px 40px 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            border-radius: 12px;
+            margin: 0 auto;
+        }
+
+        /* --- CARRUSEL AVANZADO --- */
+        .carousel-container {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            overflow: hidden;
+            position: relative;
+            border-radius: 8px;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .carousel-track {
+            display: flex;
+            height: 100%;
+            transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .carousel-item {
+            width: 100%;
+            height: 100%;
+            flex-shrink: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: var(--glass-bg);
+            position: relative;
+        }
+
+        .carousel-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+        }
+
+        .photo-caption {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 6px 18px;
+            border-radius: 20px;
+            color: #3b0764;
+            font-size: 0.9rem;
+            font-style: italic;
+            font-family: 'Playfair Display', serif;
+            font-weight: 600;
+            white-space: nowrap;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            pointer-events: none;
+        }
+
+        .action-slide {
+            background: linear-gradient(135deg, #fdfaef, #e9d5ff);
+            flex-direction: column;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .nav-hint {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            background: rgba(0, 0, 0, 0.3);
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            pointer-events: none;
+            transition: opacity 0.5s;
+            backdrop-filter: blur(4px);
+            z-index: 15;
+        }
+
+        .hint-left {
+            left: 10px;
+        }
+
+        .hint-right {
+            right: 10px;
+        }
+
+        .dots-container {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            position: absolute;
+            bottom: 15px;
+            width: 100%;
+            left: 0;
+            z-index: 15;
+        }
+
+        .dot {
+            width: 6px;
+            height: 6px;
+            background-color: var(--glass-border);
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            opacity: 0.5;
+        }
+
+        .dot.active {
+            background-color: var(--accent);
+            transform: scale(1.4);
+            opacity: 1;
+        }
+
+        /* --- BOTÓN "HAY MÁS" --- */
+        #next-screen-btn {
+            padding: 15px 35px;
+            font-size: 1.1rem;
+            color: white;
+            background: linear-gradient(135deg, #a855f7, #7e22ce);
+            border: none;
+            border-radius: 30px;
+            box-shadow: 0 10px 20px rgba(126, 34, 206, 0.3);
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 500;
+            animation: pulseBtn 2s infinite;
+            transition: transform 0.2s;
+        }
+
+        #next-screen-btn:active {
+            transform: translateY(2px) scale(0.95);
+        }
+
+        @keyframes pulseBtn {
+            0% {
+                box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.4);
+            }
+
+            70% {
+                box-shadow: 0 0 0 15px rgba(168, 85, 247, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(168, 85, 247, 0);
+            }
+        }
+
+        /* --- PANTALLA 3: CARTA --- */
+        .letter-box {
+            padding: 40px 30px;
+            margin-bottom: 40px;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            font-weight: 300;
+        }
+
+        .quote-mark {
+            font-size: 3rem;
+            color: var(--accent);
+            opacity: 0.3;
+            line-height: 0;
+            margin-bottom: 20px;
+            font-family: 'Georgia', serif;
+        }
+
+        .emojis {
+            font-size: 1.3rem;
+            letter-spacing: 5px;
+            margin: 20px 0;
+        }
+
+        /* --- CONFETI --- */
+        .confetti-piece {
+            position: fixed;
+            top: -20px;
+            z-index: 999;
+            pointer-events: none;
+            animation: fall linear forwards;
+        }
+
+        .confetti-piece.circle {
+            border-radius: 50%;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(105vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <audio id="bg-audio" src="audio/J%20Balvin%20-%20Rio.mp3" preload="metadata"></audio>
+
+    <!-- PANTALLA 1 -->
+    <div id="loader-screen">
+        <div class="loader-title playfair">Trompis</div>
+        <div class="loader-text" id="loader-message">Toca el corazón para descubrir la sorpresa</div>
+        <div class="heart-wrapper">
+            <button class="heart-btn" id="heart-button">💜</button>
+        </div>
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+
+        <div class="audio-player-box">
+            <div class="audio-top-row">
+                <div class="audio-controls">
+                    <button class="audio-play-btn" id="play-from-zero-btn" type="button">▶ Play</button>
+                    <button class="audio-restart-btn" id="restart-btn" type="button" title="Reiniciar desde 0:00">↺
+                        0:00</button>
+                </div>
+                <span class="audio-time" id="audio-time">0:00 / 0:00</span>
+            </div>
+            <input class="audio-seek" id="audio-seek" type="range" min="0" max="100" value="0" step="0.1"
+                aria-label="Progreso de la canción">
+            <span class="audio-label" id="audio-status">Te la dedico</span>
+        </div>
+    </div>
+
+    <!-- PANTALLA 2 -->
+    <div id="carousel-screen" class="screen">
+        <div class="top-header">Felices 30 mi Trompis</div>
+        <div class="main-title playfair">Un poco de nuestras aventuras</div>
+        <div class="date-text playfair">12 de Diciembre</div>
+
+        <div class="glass-card">
+            <div class="carousel-container" id="carousel-click-zone">
+                <div class="nav-hint hint-left" id="hint-l">‹</div>
+                <div class="nav-hint hint-right" id="hint-r">›</div>
+
+                <div class="carousel-track" id="track">
+                    <div class="carousel-item">
+                        <img src="img/PrimeraCita.jpeg" alt="Foto 6">
+                        <div class="photo-caption">Nuestra primera cita 🍷</div>
+                    </div>
+                    <div class="carousel-item">
+                        <img src="img/primerViaje.jpeg" alt="Foto 1">
+                        <div class="photo-caption">Nuestro primer viaje ✈️</div>
+                    </div>
+                    <div class="carousel-item">
+                        <img src="img/PrimerViaje2.jpeg" alt="Foto 1">
+                    </div>
+                    <div class="carousel-item">
+                        <img src="img/TuSonrisa.jpeg" alt="Foto 2">
+                        <div class="photo-caption">Tu sonrisa perfecta ✨</div>
+                    </div>
+                    <div class="carousel-item">
+                        <img src="img/TuSonrisa2.jpeg" alt="Foto 2">
+                    </div>
+                    <div class="carousel-item">
+                        <img src="img/Sonrisa3.jpeg" alt="Foto 2">
+                    </div>
+                    <div class="carousel-item">
+                        <img src="img/Dia1.jpeg" alt="Foto 3">
+                        <div class="photo-caption">Días inolvidables 🌅</div>
+                    </div>
+                    <div class="carousel-item">
+                        <img src="img/Dia2.jpeg" alt="Foto 3">
+                    </div>
+                    <div class="carousel-item">
+                        <img src="img/Dias4.jpeg" alt="Foto 3">
+                    </div>
+                    <div class="carousel-item">
+                        <img src="img/Dias5.jpeg" alt="Foto 3">
+                    </div>
+                    <div class="carousel-item">
+                        <img src="img/Despistada.jpeg" alt="Foto 5">
+                        <div class="photo-caption">Despistadita</div>
+                    </div>
+                    <div class="carousel-item">
+                        <img src="img/Aventuras1.jpeg" alt="Foto 5">
+                        <div class="photo-caption">Aventuras juntos 😜</div>
+                    </div>
+                    <div class="carousel-item">
+                        <img src="img/Aventuras2.jpeg" alt="Foto 5">
+                    </div>
+                    <div class="carousel-item">
+                        <img src="img/Aventuras3.jpeg" alt="Foto 5">
+                    </div>
+                    <div class="carousel-item">
+                        <img src="img/Aventuras4.jpeg" alt="Foto 5">
+                    </div>
+                    <div class="carousel-item">
+                        <img src="img/Aventuras5.jpeg" alt="Foto 5">
+                    </div>
+                    <div class="carousel-item">
+                        <img src="img/Aventuras12.jpeg" alt="Foto 5">
+                    </div>
+                    <div class="carousel-item">
+                        <img src="img/Aventuras8.jpeg" alt="Foto 5">
+                    </div>
+                    <div class="carousel-item">
+                        <img src="img/Aventuras9.jpeg" alt="Foto 5">
+                    </div>
+                    <div class="carousel-item">
+                        <img src="img/Aventuras10.jpeg" alt="Foto 5">
+                    </div>
+                    <div class="carousel-item">
+                        <img src="img/Aventuras11.jpeg" alt="Foto 5">
+                    </div>
+                    <div class="carousel-item">
+                        <img src="img/Aventuras13.jpeg" alt="Foto 5">
+                    </div>
+                    <div class="carousel-item">
+                        <img src="img/Navidad1.jpeg" alt="Foto 4">
+                        <div class="photo-caption">Navidad juntos 💜</div>
+                    </div>
+                    <div class="carousel-item">
+                        <img src="img/Navidad2.jpeg" alt="Foto 4">
+                    </div>
+                    <div class="carousel-item">
+                        <img src="img/bbs1.jpeg" alt="Foto 7">
+                        <div class="photo-caption">Nuestros bebes ❤️</div>
+                    </div>
+                    <div class="carousel-item">
+                        <img src="img/bbs2.jpeg" alt="Foto 7">
+                    </div>
+                    <div class="carousel-item">
+                        <img src="img/bbs3.jpeg" alt="Foto 7">
+                    </div>
+                    <div class="carousel-item">
+                        <img src="img/bbs4.jpeg" alt="Foto 7">
+                    </div>
+                    <div class="carousel-item">
+                        <img src="img/bbs5.jpeg" alt="Foto 7">
+                    </div>
+
+                    <!-- Diapositiva final: Botón de Acción -->
+                    <div class="carousel-item action-slide">
+                        <p style="font-style: italic; color: #6b21a8; margin-bottom: 20px;">Un Click mas...</p>
+                        <button id="next-screen-btn">Mi Trompis ✨</button>
+                    </div>
+                </div>
+            </div>
+            <div class="dots-container" id="dots"></div>
+        </div>
+    </div>
+
+    <!-- PANTALLA 3 -->
+    <div id="letter-screen" class="screen">
+        <div class="glass-card letter-box">
+            <div class="quote-mark">“</div>
+            <div class="emojis">🎈🎈🎈</div>
+
+            <p>Mi trompis, hoy doy gracias a Dios por permitirme compartir un año más de vida a tu lado.</p>
+
+            <p>Por permitirme conocer a esa gran mujer que eres y por permitirnos ser un hogar.</p>
+
+            <p>Un hogar que, como todos, tiene sus altibajos, pero al final del día y de las dificultades, seguimos
+                eligiéndonos
+                el uno al otro.</p>
+
+            <p>Con nuestras virtudes y también con nuestros defectos, no somos una pareja perfecta, pero sí una pareja
+                que, a
+                pesar de las dificultades, ha sabido estar en pie.</p>
+
+            <p>Hemos luchado por nuestros sueños y espero seguir luchando a tu lado. Gracias por ser nuestro hogar.</p>
+
+            <p>Att. JD, Nala y Mango.<br>Te amamos.</p>
+
+            <div class="emojis">🥂✨</div>
+        </div>
+
+        <div class="glass-card">
+            <div class="carousel-container">
+                <div class="carousel-item">
+                    <img src="img/FotoFinal.jpeg" alt="Foto Final">
+                    <div class="photo-caption">Por siempre 🥂</div>
+                </div>
+            </div>
+            <div style="margin-top: 20px; font-style: italic; font-size: 1.1rem;" class="playfair">
+                Por muchos cumpleaños<br>más juntos 💜
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* --- AUDIO DESDE CERO EN CADA PLAY + PROGRESO REAL --- */
+        const bgAudio = document.getElementById('bg-audio');
+        const playFromZeroBtn = document.getElementById('play-from-zero-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const audioTime = document.getElementById('audio-time');
+        const audioSeek = document.getElementById('audio-seek');
+        const audioStatus = document.getElementById('audio-status');
+
+        let isSeeking = false;
+
+        function formatTime(seconds) {
+            if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function syncPlayerUI() {
+            const current = bgAudio.currentTime || 0;
+            const duration = Number.isFinite(bgAudio.duration) ? bgAudio.duration : 0;
+
+            audioTime.textContent = `${formatTime(current)} / ${formatTime(duration)}`;
+
+            if (!isSeeking) {
+                audioSeek.max = duration > 0 ? duration : 100;
+                audioSeek.value = duration > 0 ? current : 0;
+            }
+        }
+
+        bgAudio.addEventListener('loadedmetadata', syncPlayerUI);
+        bgAudio.addEventListener('durationchange', syncPlayerUI);
+        bgAudio.addEventListener('timeupdate', syncPlayerUI);
+
+        bgAudio.addEventListener('play', () => {
+            playFromZeroBtn.textContent = '❚❚ Pausa';
+            audioStatus.textContent = 'Te la dedico';
+        });
+
+        bgAudio.addEventListener('pause', () => {
+            playFromZeroBtn.textContent = '▶ Play';
+            if (bgAudio.currentTime > 0 && !bgAudio.ended) {
+                audioStatus.textContent = 'En pausa';
+            }
+        });
+
+        bgAudio.addEventListener('ended', () => {
+            playFromZeroBtn.textContent = '▶ Play';
+            bgAudio.currentTime = 0;
+            syncPlayerUI();
+            audioStatus.textContent = 'Te la dedico';
+        });
+
+        bgAudio.addEventListener('error', () => {
+            playFromZeroBtn.textContent = '▶ Play';
+            audioStatus.textContent = 'Revisa audio/J Balvin - Rio.mp3';
+        });
+
+        playFromZeroBtn.addEventListener('click', () => {
+            const wasPaused = bgAudio.paused;
+            if (wasPaused && (bgAudio.ended || bgAudio.currentTime === 0)) {
+                bgAudio.currentTime = 0;
+            }
+            if (wasPaused) {
+                bgAudio.play()
+                    .then(() => {
+                        syncPlayerUI();
+                    })
+                    .catch(() => {
+                        audioStatus.textContent = 'Revisa audio/J Balvin - Rio.mp3';
+                    });
+            } else {
+                bgAudio.pause();
+            }
+        });
+
+        restartBtn.addEventListener('click', () => {
+            bgAudio.pause();
+            bgAudio.currentTime = 0;
+            syncPlayerUI();
+            bgAudio.play()
+                .then(() => {
+                    syncPlayerUI();
+                })
+                .catch(() => {
+                    audioStatus.textContent = 'Revisa audio/J Balvin - Rio.mp3';
+                });
+        });
+
+        audioSeek.addEventListener('input', () => {
+            isSeeking = true;
+            audioTime.textContent = `${formatTime(Number(audioSeek.value))} / ${formatTime(bgAudio.duration)}`;
+        });
+
+        audioSeek.addEventListener('change', () => {
+            bgAudio.currentTime = Number(audioSeek.value);
+            isSeeking = false;
+            syncPlayerUI();
+        });
+
+        /* --- CONFETI --- */
+        function lanzarConfeti() {
+            const colores = ['#9333ea', '#c084fc', '#e9d5ff', '#d4af37', '#fde047'];
+            for (let i = 0; i < 100; i++) {
+                const confeti = document.createElement('div');
+                confeti.classList.add('confetti-piece');
+                if (Math.random() > 0.5) confeti.classList.add('circle');
+
+                const size = Math.random() * 8 + 6;
+                confeti.style.width = size + 'px';
+                confeti.style.height = confeti.classList.contains('circle') ? size + 'px' : (size * 2) + 'px';
+                confeti.style.left = Math.random() * 100 + 'vw';
+                confeti.style.backgroundColor = colores[Math.floor(Math.random() * colores.length)];
+
+                confeti.style.animationDuration = (Math.random() * 3 + 3) + 's';
+                confeti.style.animationDelay = (Math.random() * 1.5) + 's';
+                document.body.appendChild(confeti);
+                setTimeout(() => confeti.remove(), 6000);
+            }
+        }
+
+        /* --- LÓGICA DEL CORAZÓN --- */
+        let progress = 0;
+        const heartBtn = document.getElementById('heart-button');
+        const progressBar = document.getElementById('progress-bar');
+        const loaderMessage = document.getElementById('loader-message');
+        const loaderScreen = document.getElementById('loader-screen');
+        const carouselScreen = document.getElementById('carousel-screen');
+
+        const messages = [
+            { threshold: 0, text: "Toca el corazón" },
+            { threshold: 25, text: "Un poco más" },
+            { threshold: 50, text: "No pares en éste momento" },
+            { threshold: 75, text: "¡Una última vez!" }
+        ];
+
+        heartBtn.addEventListener('click', () => {
+            if (progress < 100) {
+                progress += 12.5;
+                if (progress > 100) progress = 100;
+                progressBar.style.width = progress + '%';
+
+                let currentMessage = messages[0].text;
+                messages.forEach(msg => { if (progress >= msg.threshold) currentMessage = msg.text; });
+                loaderMessage.innerText = currentMessage;
+
+                if (progress >= 100) {
+                    setTimeout(() => {
+                        loaderScreen.style.opacity = '0';
+                        setTimeout(() => {
+                            loaderScreen.style.display = 'none';
+                            carouselScreen.classList.add('active');
+                            setTimeout(lanzarConfeti, 300);
+                        }, 1000);
+                    }, 400);
+                }
+            }
+        });
+
+        /* --- LÓGICA DEL CARRUSEL --- */
+        const track = document.getElementById('track');
+        const carouselClickZone = document.getElementById('carousel-click-zone');
+        const dotsContainer = document.getElementById('dots');
+        const nextScreenBtn = document.getElementById('next-screen-btn');
+
+        const hintL = document.getElementById('hint-l');
+        const hintR = document.getElementById('hint-r');
+        let interacted = false;
+
+        const items = track.querySelectorAll('.carousel-item');
+        const totalItems = items.length;
+        let currentIndex = 0;
+
+        for (let i = 0; i < totalItems; i++) {
+            const dot = document.createElement('div');
+            dot.classList.add('dot');
+            if (i === 0) dot.classList.add('active');
+            dotsContainer.appendChild(dot);
+        }
+        const allDots = document.querySelectorAll('.dot');
+
+        function updateCarousel() {
+            track.style.transform = `translateX(-${currentIndex * 100}%)`;
+            allDots.forEach(dot => dot.classList.remove('active'));
+            allDots[currentIndex].classList.add('active');
+
+            if (!interacted) {
+                hintL.style.opacity = '0';
+                hintR.style.opacity = '0';
+                interacted = true;
+            }
+        }
+
+        carouselClickZone.addEventListener('click', (e) => {
+            if (e.target.id === 'next-screen-btn') return;
+
+            const rect = carouselClickZone.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+
+            if (clickX < rect.width / 2) {
+                currentIndex = (currentIndex - 1 + totalItems) % totalItems;
+            } else {
+                if (currentIndex === totalItems - 1) return;
+                currentIndex = (currentIndex + 1) % totalItems;
+            }
+            updateCarousel();
+        });
+
+        /* --- LÓGICA DEL BOTÓN "AÚN HAY MÁS" --- */
+        const letterScreen = document.getElementById('letter-screen');
+
+        nextScreenBtn.addEventListener('click', () => {
+            carouselScreen.style.opacity = '0';
+            carouselScreen.style.transform = 'translateY(-20px)';
+
+            setTimeout(() => {
+                carouselScreen.classList.remove('active');
+                window.scrollTo(0, 0);
+
+                letterScreen.classList.add('active');
+            }, 800);
+        });
+    </script>
+
+</body>
+
+</html>
