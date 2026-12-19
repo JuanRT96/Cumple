@@ -259,7 +259,7 @@
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
             border: 1px solid var(--glass-border);
-            padding: 14px 14px 42px 14px;
+            padding: 12px 12px 42px 12px;
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
             border-radius: 16px;
             margin: 0 auto;
@@ -269,8 +269,8 @@
         /* --- CARRUSEL AVANZADO --- */
         .carousel-container {
             width: 100%;
-            aspect-ratio: 1 / 1;
-            max-height: 68dvh;
+            aspect-ratio: 4 / 5;
+            max-height: 70dvh;
             overflow: hidden;
             position: relative;
             border-radius: 12px;
@@ -292,13 +292,30 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            background: radial-gradient(circle at center, rgba(255, 255, 255, 0.72), rgba(233, 213, 255, 0.55));
+            background-color: var(--glass-bg);
             position: relative;
-            padding: 8px;
             box-sizing: border-box;
         }
 
-        .carousel-item img {
+        /* Resto de fotos: amplias sin marco extra */
+        .carousel-item.photo-fit-cover {
+            padding: 0;
+        }
+
+        .carousel-item.photo-fit-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+        }
+
+        /* Solo slides 6, 7, 8 y 26: encuadre completo con fondo suave */
+        .carousel-item.photo-fit-contain {
+            background: radial-gradient(circle at center, rgba(255, 255, 255, 0.72), rgba(233, 213, 255, 0.55));
+            padding: 8px;
+        }
+
+        .carousel-item.photo-fit-contain img {
             width: 100%;
             height: 100%;
             object-fit: contain;
@@ -503,59 +520,59 @@
                 <div class="nav-hint hint-right" id="hint-r">›</div>
 
                 <div class="carousel-track" id="track">
-                    <div class="carousel-item">
-                        <img src="img/PrimeraCita.jpeg" alt="Foto 6">
+                    <div class="carousel-item photo-fit-cover">
+                        <img src="img/PrimeraCita.jpeg" alt="Foto 1">
                         <div class="photo-caption">Nuestra primera cita 🍷</div>
                     </div>
-                    <div class="carousel-item">
-                        <img src="img/primerViaje.jpeg" alt="Foto 1">
+                    <div class="carousel-item photo-fit-cover">
+                        <img src="img/primerViaje.jpeg" alt="Foto 2">
                         <div class="photo-caption">Nuestro primer viaje ✈️</div>
                     </div>
-                    <div class="carousel-item"><img src="img/PrimerViaje2.jpeg" alt="Foto 1"></div>
-                    <div class="carousel-item">
-                        <img src="img/TuSonrisa.jpeg" alt="Foto 2">
+                    <div class="carousel-item photo-fit-cover"><img src="img/PrimerViaje2.jpeg" alt="Foto 3"></div>
+                    <div class="carousel-item photo-fit-cover">
+                        <img src="img/TuSonrisa.jpeg" alt="Foto 4">
                         <div class="photo-caption">Tu sonrisa perfecta ✨</div>
                     </div>
-                    <div class="carousel-item"><img src="img/TuSonrisa2.jpeg" alt="Foto 2"></div>
-                    <div class="carousel-item"><img src="img/Sonrisa3.jpeg" alt="Foto 2"></div>
-                    <div class="carousel-item">
-                        <img src="img/Dia1.jpeg" alt="Foto 3">
+                    <div class="carousel-item photo-fit-cover"><img src="img/TuSonrisa2.jpeg" alt="Foto 5"></div>
+                    <div class="carousel-item photo-fit-contain"><img src="img/Sonrisa3.jpeg" alt="Foto 6"></div>
+                    <div class="carousel-item photo-fit-contain">
+                        <img src="img/Dia1.jpeg" alt="Foto 7">
                         <div class="photo-caption">Días inolvidables 🌅</div>
                     </div>
-                    <div class="carousel-item"><img src="img/Dia2.jpeg" alt="Foto 3"></div>
-                    <div class="carousel-item"><img src="img/Dias4.jpeg" alt="Foto 3"></div>
-                    <div class="carousel-item"><img src="img/Dias5.jpeg" alt="Foto 3"></div>
-                    <div class="carousel-item">
-                        <img src="img/Despistada.jpeg" alt="Foto 5">
+                    <div class="carousel-item photo-fit-contain"><img src="img/Dia2.jpeg" alt="Foto 8"></div>
+                    <div class="carousel-item photo-fit-cover"><img src="img/Dias4.jpeg" alt="Foto 9"></div>
+                    <div class="carousel-item photo-fit-cover"><img src="img/Dias5.jpeg" alt="Foto 10"></div>
+                    <div class="carousel-item photo-fit-cover">
+                        <img src="img/Despistada.jpeg" alt="Foto 11">
                         <div class="photo-caption">Despistadita</div>
                     </div>
-                    <div class="carousel-item">
-                        <img src="img/Aventuras1.jpeg" alt="Foto 5">
+                    <div class="carousel-item photo-fit-cover">
+                        <img src="img/Aventuras1.jpeg" alt="Foto 12">
                         <div class="photo-caption">Aventuras juntos 😜</div>
                     </div>
-                    <div class="carousel-item"><img src="img/Aventuras2.jpeg" alt="Foto 5"></div>
-                    <div class="carousel-item"><img src="img/Aventuras3.jpeg" alt="Foto 5"></div>
-                    <div class="carousel-item"><img src="img/Aventuras4.jpeg" alt="Foto 5"></div>
-                    <div class="carousel-item"><img src="img/Aventuras5.jpeg" alt="Foto 5"></div>
-                    <div class="carousel-item"><img src="img/Aventuras12.jpeg" alt="Foto 5"></div>
-                    <div class="carousel-item"><img src="img/Aventuras8.jpeg" alt="Foto 5"></div>
-                    <div class="carousel-item"><img src="img/Aventuras9.jpeg" alt="Foto 5"></div>
-                    <div class="carousel-item"><img src="img/Aventuras10.jpeg" alt="Foto 5"></div>
-                    <div class="carousel-item"><img src="img/Aventuras11.jpeg" alt="Foto 5"></div>
-                    <div class="carousel-item"><img src="img/Aventuras13.jpeg" alt="Foto 5"></div>
-                    <div class="carousel-item">
-                        <img src="img/Navidad1.jpeg" alt="Foto 4">
+                    <div class="carousel-item photo-fit-cover"><img src="img/Aventuras2.jpeg" alt="Foto 13"></div>
+                    <div class="carousel-item photo-fit-cover"><img src="img/Aventuras3.jpeg" alt="Foto 14"></div>
+                    <div class="carousel-item photo-fit-cover"><img src="img/Aventuras4.jpeg" alt="Foto 15"></div>
+                    <div class="carousel-item photo-fit-cover"><img src="img/Aventuras5.jpeg" alt="Foto 16"></div>
+                    <div class="carousel-item photo-fit-cover"><img src="img/Aventuras12.jpeg" alt="Foto 17"></div>
+                    <div class="carousel-item photo-fit-cover"><img src="img/Aventuras8.jpeg" alt="Foto 18"></div>
+                    <div class="carousel-item photo-fit-cover"><img src="img/Aventuras9.jpeg" alt="Foto 19"></div>
+                    <div class="carousel-item photo-fit-cover"><img src="img/Aventuras10.jpeg" alt="Foto 20"></div>
+                    <div class="carousel-item photo-fit-cover"><img src="img/Aventuras11.jpeg" alt="Foto 21"></div>
+                    <div class="carousel-item photo-fit-cover"><img src="img/Aventuras13.jpeg" alt="Foto 22"></div>
+                    <div class="carousel-item photo-fit-cover">
+                        <img src="img/Navidad1.jpeg" alt="Foto 23">
                         <div class="photo-caption">Navidad juntos 💜</div>
                     </div>
-                    <div class="carousel-item"><img src="img/Navidad2.jpeg" alt="Foto 4"></div>
-                    <div class="carousel-item">
-                        <img src="img/bbs1.jpeg" alt="Foto 7">
+                    <div class="carousel-item photo-fit-cover"><img src="img/Navidad2.jpeg" alt="Foto 24"></div>
+                    <div class="carousel-item photo-fit-cover">
+                        <img src="img/bbs1.jpeg" alt="Foto 25">
                         <div class="photo-caption">Nuestros bebes ❤️</div>
                     </div>
-                    <div class="carousel-item"><img src="img/bbs2.jpeg" alt="Foto 7"></div>
-                    <div class="carousel-item"><img src="img/bbs3.jpeg" alt="Foto 7"></div>
-                    <div class="carousel-item"><img src="img/bbs4.jpeg" alt="Foto 7"></div>
-                    <div class="carousel-item"><img src="img/bbs5.jpeg" alt="Foto 7"></div>
+                    <div class="carousel-item photo-fit-contain"><img src="img/bbs2.jpeg" alt="Foto 26"></div>
+                    <div class="carousel-item photo-fit-cover"><img src="img/bbs3.jpeg" alt="Foto 27"></div>
+                    <div class="carousel-item photo-fit-cover"><img src="img/bbs4.jpeg" alt="Foto 28"></div>
+                    <div class="carousel-item photo-fit-cover"><img src="img/bbs5.jpeg" alt="Foto 29"></div>
 
                     <div class="carousel-item action-slide">
                         <p style="font-style: italic; color: #6b21a8; margin-bottom: 20px;">Un Click mas...</p>
@@ -585,7 +602,7 @@
 
         <div class="glass-card">
             <div class="carousel-container">
-                <div class="carousel-item">
+                <div class="carousel-item photo-fit-cover">
                     <img src="img/FotoFinal.jpeg" alt="Foto Final">
                     <div class="photo-caption">Por siempre 🥂</div>
                 </div>
